@@ -7,6 +7,8 @@ name = "variant_pathogenicity"
 version = "0.1.0"
 description = "Multi-modal DL for germline variant pathogenicity prediction"
 requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Nesrine Kerkeni" }]
 dependencies = [
     "torch>=2.1",
     "transformers>=4.40",

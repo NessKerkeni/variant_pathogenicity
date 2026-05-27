@@ -1,0 +1,49 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Build / dist
+build/
+dist/
+*.egg-info/
+*.egg
+pip-wheel-metadata/
+
+# Virtual envs
+.venv/
+venv/
+env/
+
+# Editors / IDEs
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Project data — large public datasets, do not commit
+data/raw/
+data/processed/
+
+# Training artifacts — checkpoints, logs
+artifacts/
+wandb/
+mlruns/
+lightning_logs/
+*.pt
+*.ckpt
+
+# ESM embedding cache (regenerable)
+**/esm_cache/
+
+# Secrets / local config
+.env
+.env.*
+*.local.yaml

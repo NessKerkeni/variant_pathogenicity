@@ -1,0 +1,81 @@
+data:
+  raw_dir: data/raw
+  processed_dir: data/processed
+  clinvar_url: https://ftp.ncbi.nlm.nih.gov/pub/clinvar/vcf_GRCh38/clinvar.vcf.gz
+  dbnsfp_version: "4.7a"
+  genome_build: GRCh38
+  min_review_stars: 1
+  positive_labels: [Pathogenic, Likely_pathogenic]
+  negative_labels: [Benign, Likely_benign]
+  drop_labels: [Uncertain_significance, Conflicting_interpretations_of_pathogenicity, not_provided]
+
+protein:
+  window: 64                # AAs each side of the variant -> 129 AA window for SNVs
+  truncate_at_stop: true
+  uniprot_cache: data/processed/uniprot_cache.parquet
+
+sequence_encoder:
+  model: esm2_t6_8M_UR50D   # bump to esm2_t33_650M_UR50D for full runs
+  layer: -1
+  pool: mean                # mean | cls | attention
+  embed_dim: 320            # depends on ESM-2 variant
+  cache_dir: data/processed/esm_cache
+
+annotation_encoder:
+  numeric_features:
+    - phyloP100way
+    - phastCons100way
+    - GERP_RS
+    - CADD_phred
+    - REVEL_score
+    - SpliceAI_DS_AG
+    - SpliceAI_DS_AL
+    - SpliceAI_DS_DG
+    - SpliceAI_DS_DL
+    - gnomAD_AF
+    - gnomAD_AF_popmax
+  log_features: [gnomAD_AF, gnomAD_AF_popmax]
+  categorical_features:
+    consequence: [missense, synonymous, stop_gained, stop_lost, start_lost,
+                  frameshift, inframe_insertion, inframe_deletion,
+                  splice_donor, splice_acceptor, splice_region, other]
+    variant_type: [snv, ins, del]
+  hidden_dims: [256, 256]
+  dropout: 0.2
+
+fusion:
+  type: cross_attention      # concat | cross_attention | gated
+  hidden_dim: 256
+  num_heads: 4
+  dropout: 0.1
+
+classifier:
+  hidden_dim: 128
+  num_classes: 1            # binary; switch to 3 for P/B/VUS
+
+training:
+  batch_size: 64
+  num_workers: 4
+  max_epochs: 30
+  lr: 2.0e-4
+  weight_decay: 1.0e-5
+  scheduler: cosine
+  warmup_steps: 500
+  grad_clip: 1.0
+  focal_loss:
+    enabled: true
+    gamma: 2.0
+    alpha: 0.25
+  early_stop_patience: 5
+  monitor: val_auprc
+
+split:
+  strategy: gene_aware       # gene_aware | random | chromosome
+  val_frac: 0.10
+  test_frac: 0.15
+  seed: 1337
+
+output:
+  artifact_dir: artifacts
+  checkpoint_name: best.pt
+  log_every_n_steps: 50
